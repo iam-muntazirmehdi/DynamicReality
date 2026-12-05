@@ -390,7 +390,7 @@ function layoutHero(){
 
 /* ---------- video frame cache + canvas scrubbing ---------- */
 const FPS=24;
-let NF=0,frames=null,want=0,shown=-1,busy=false;
+let NF=0,frames=null,want=0,shown=-1,busy=false,direct=false,dReady=false;
 const queued=new Set();
 const grab=document.createElement('canvas');grab.width=1600;grab.height=900;
 const gctx=grab.getContext('2d');
@@ -401,7 +401,7 @@ function store(i,q){
   try{
     gctx.drawImage(video,0,0,1600,900);
     grab.toBlob(b=>{if(b){frames[i]=b;if(i===want||shown<0)drawWant()}},'image/jpeg',q);
-  }catch(e){queued.delete(i)} /* e.g. a cross-origin video without CORS headers: keep the hero still */
+  }catch(e){queued.delete(i);goDirect()} /* frames can't be read (no CORS on the video) */
 }
 function nearest(w){
   if(!frames)return -1;
@@ -459,6 +459,18 @@ function initFrames(){
 }
 if(video.readyState>=2)initFrames();else video.addEventListener('loadeddata',initFrames,{once:true});
 
+/* Fallback: if the video host refuses cross-origin reads, the clip fails to load with
+   crossorigin set. Reload it without, show the video itself and seek it with scroll. */
+function goDirect(){
+  if(direct)return;direct=true;
+  try{video.pause()}catch(e){}
+  video.removeAttribute('crossorigin');
+  video.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;pointer-events:none';
+  cam.insertBefore(video,plate);
+  video.load();
+}
+video.addEventListener('error',goDirect);
+
 /* ---------- pointer ---------- */
 let mx=0,my=0,sx=0,sy=0;
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
@@ -483,6 +495,10 @@ function tick(t){
   /* video scrub */
   const vp=ease(seg(sp,.05,.70));
   if(NF){want=Math.round(vp*(NF-1));drawWant()}
+  if(direct&&video.duration&&isFinite(video.duration)){
+    const tt=vp*(video.duration-.05);
+    if(!video.seeking&&Math.abs(video.currentTime-tt)>.02)video.currentTime=tt;
+  }
 
   /* camera (the resting camera sits .06H lower, then settles) */
   const camY=H*.06*(1-ease(seg(sp,0,.1)));
@@ -490,7 +506,9 @@ function tick(t){
   cam.style.transform=tf;camF.style.transform=tf;
 
   /* hero plate + front ferns hand off to the video once frame 0 is cached */
-  const po=frames&&frames[0]?1-seg(sp,.04,.07):1;
+  if(direct&&video.readyState>=2)dReady=true; /* latch: readyState dips while seeking */
+  const ready=direct?dReady:!!(frames&&frames[0]);
+  const po=ready?1-seg(sp,.04,.07):1;
   plate.style.opacity=po;
   camF.style.visibility=po>.001?'visible':'hidden';
   camF.style.opacity=po;
