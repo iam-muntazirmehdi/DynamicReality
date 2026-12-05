@@ -4,14 +4,19 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "setup": "node scripts/fetch-components.mjs",
+    "postinstall": "node scripts/fetch-components.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "framer-motion": "^11.0.0",
+    "clsx": "^2.1.1",
+    "motion": "^15.0.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-use-measure": "^2.1.7",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.0",

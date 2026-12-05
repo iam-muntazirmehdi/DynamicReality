@@ -1,18 +1,13 @@
+import { palette } from './src/lib/palette.js'
+
 /** @type {import('tailwindcss').Config} */
-// PROVISIONAL palette - replace with the client's Realtime Colors palette.
-// Every component must use these tokens only (no random colors).
+// Every color on the site comes from `palette` - no random colors.
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
-    container: { center: true, padding: '1rem', screens: { '2xl': '1200px' } },
+    container: { center: true, padding: '1.25rem', screens: { '2xl': '1200px' } },
     extend: {
-      colors: {
-        text: '#0F0E0C',
-        background: '#F4F1EA',
-        primary: '#FF4D1C',
-        secondary: '#E3DED2',
-        accent: '#1B3A2F',
-      },
+      colors: palette,
       fontFamily: {
         display: ['"Instrument Serif"', 'serif'],
         body: ['"Inter"', 'sans-serif'],
