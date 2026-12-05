@@ -3,3 +3,7 @@ dist
 .DS_Store
 *.log
 .env
+
+# Downloaded by scripts/fetch-components.mjs (npm install / npm run setup)
+src/components/react-bits/
+src/components/motion-primitives/
